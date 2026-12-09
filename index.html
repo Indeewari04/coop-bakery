@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Co-op Bakery | Fresh Bread & Cakes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Demo mode: Firebase is not connected. Fill in <code>js/firebase-config.js</code>.
+  </div>
+
+  <div class="page">
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <a href="#home" class="logo">
+        <span class="logo-icon">🧁</span>
+        <span class="logo-text">CO-OP<br />BAKERY</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      <nav class="nav" id="nav">
+        <a href="#menu">Shop</a>
+        <a href="#about">About us</a>
+        <a href="#menu" class="active">Menu</a>
+        <a href="#contact">Contact</a>
+        <a href="#" id="my-orders-link" hidden>My orders</a>
+        <button class="btn btn-brown" id="auth-btn">Sign in</button>
+      </nav>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="home">
+      <div class="shape shape-blue"></div>
+      <div class="shape shape-orange"></div>
+      <div class="hero-text">
+        <p class="eyebrow">CO-OPERATIVE BAKERY</p>
+        <h1>Fresh <span>Bakery</span><br />Every Morning</h1>
+        <p class="lead">Bread, cakes and short eats baked fresh every day. Order online and get it delivered to your door, or pick it up from the shop.</p>
+        <div class="hero-actions">
+          <a href="#menu" class="btn btn-blue">Order now →</a>
+          <a href="#about" class="btn btn-ghost">About us</a>
+        </div>
+      </div>
+      <div class="hero-blob">
+        <!-- Add your bakery photo as images/hero.jpg and it will show here -->
+        <img src="images/hero.jpg" alt="Fresh bread" onerror="this.remove()" />
+        <div class="blob-fallback">🥖🍞<br />🥐🍩</div>
+      </div>
+    </section>
+
+    <!-- ===== MENU / SHOP ===== -->
+    <section class="section" id="menu">
+      <div class="section-head">
+        <h2>Our Menu</h2>
+        <p>Add your favourites to the cart and place your order</p>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="products" id="products">
+        <p class="muted">Loading products…</p>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="section about" id="about">
+      <div class="about-card">
+        <h2>About us</h2>
+        <p>We are the bakery of our local co-operative society. We bake fresh every morning using quality ingredients, at fair prices. Society members also get special offers.</p>
+        <div class="stats">
+          <div><strong>5:30 AM</strong><span>Fresh daily</span></div>
+          <div><strong>30+</strong><span>Products</span></div>
+          <div><strong>Co-op</strong><span>Community owned</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section class="section contact" id="contact">
+      <h2>Contact</h2>
+            <div class="contact-grid">
+        <div>📍 <strong>Address:</strong>
+          <a href="https://maps.google.com/?q=Galnewa+Multi+Purpose+Cooperative+Society" target="_blank">Main Street, Galnewa</a></div>
+        <div>📞 <strong>Phone:</strong> <a href="tel:0252269520">025 2269520</a></div>
+        <div>🕕 <strong>Open:</strong> 5.30 AM – 9.00 PM (every day)</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="socials">
+        <a href="#" aria-label="Facebook">f</a>
+        <a href="#" aria-label="WhatsApp">✆</a>
+        <a href="#" aria-label="Instagram">◎</a>
+      </div>
+      <p>© <span id="year"></span> Co-op Bakery</p>
+    </footer>
+  </div>
+
+  <!-- ===== CART BUTTON ===== -->
+  <button class="cart-fab" id="cart-btn" aria-label="Cart">🛒 <span id="cart-count">0</span></button>
+
+  <!-- ===== CART DRAWER ===== -->
+  <aside class="drawer" id="cart-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>Your cart</h3>
+      <button class="icon-btn" data-close="cart-drawer">✕</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-total">Total: <strong id="cart-total">Rs. 0.00</strong></div>
+
+    <form id="checkout-form" class="form checkout">
+      <h4>Order details</h4>
+      <input name="name" placeholder="Your name" required />
+      <input name="phone" placeholder="Phone number (07XXXXXXXX)" required />
+      <div class="radio-row">
+        <label><input type="radio" name="type" value="pickup" checked /> Pickup from shop</label>
+        <label><input type="radio" name="type" value="delivery" /> Delivery</label>
+      </div>
+      <textarea name="address" placeholder="Address (for delivery)" rows="2"></textarea>
+      <textarea name="note" placeholder="Special note (optional)" rows="2"></textarea>
+      <p class="muted small">Payment: cash on delivery or at pickup</p>
+      <button class="btn btn-blue full" type="submit">Place order →</button>
+    </form>
+  </aside>
+
+  <!-- ===== AUTH MODAL (the card from the design) ===== -->
+  <div class="modal" id="auth-modal" aria-hidden="true">
+    <div class="auth-card">
+      <button class="icon-btn close" data-close="auth-modal">✕</button>
+      <h3>Welcome to <strong>CO-OP BAKERY</strong></h3>
+      <form id="auth-form" class="form">
+        <input type="email" name="email" placeholder="Email" required autocomplete="email" />
+        <input type="password" name="password" placeholder="Password" required minlength="6" />
+        <input type="password" name="confirm" placeholder="Confirm password" minlength="6" id="confirm-field" />
+        <button class="btn btn-blue full" type="submit" id="auth-submit">Sign up →</button>
+      </form>
+      <hr />
+      <p class="switch" id="auth-switch">Already have an account? <a href="#" id="auth-toggle">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- ===== MY ORDERS MODAL ===== -->
+  <div class="modal" id="orders-modal" aria-hidden="true">
+    <div class="auth-card wide">
+      <button class="icon-btn close" data-close="orders-modal">✕</button>
+      <h3>My orders</h3>
+      <div id="my-orders"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

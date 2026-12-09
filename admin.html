@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Co-op Bakery</title>
+  <meta name="robots" content="noindex" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin { padding: 32px 40px 48px; }
+    .admin-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .panel { background: var(--white); border-radius: 24px; padding: 24px; }
+    .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+    .prod-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+    .prod-row .actions { display: flex; gap: 6px; }
+    .off { opacity: .5; }
+    .order-card select { border: 1.5px solid #d9d0ca; border-radius: 999px; padding: 6px 12px; font: inherit; }
+    .check { display: flex; gap: 8px; align-items: center; }
+    .check input { width: auto; }
+    .login-wrap { display: grid; place-items: center; padding: 60px 16px; }
+    .role-badge { padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; background: var(--cream); }
+    .role-badge.manager { background: #dbe8f7; color: #2d5a8f; }
+    .role-badge.staff { background: #fff3cd; color: #7a5800; }
+    .uid { font-family: monospace; background: var(--cream); padding: 8px 12px; border-radius: 10px; word-break: break-all; user-select: all; }
+    .table-wrap { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .table th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 2px solid #eee; white-space: nowrap; }
+    .table td { padding: 6px; border-bottom: 1px solid #f0ebe7; vertical-align: middle; }
+    .table.compact td, .table.compact th { padding: 5px 6px; }
+    .table tfoot th { border-top: 2px solid #eee; border-bottom: 0; color: var(--dark); }
+    .table .r { text-align: right; }
+    .cell { width: 100%; border: 1.5px solid #e4dcd6; border-radius: 10px; padding: 7px 10px; font: inherit; color: var(--dark); background: var(--white); }
+    .cell:focus { outline: none; border-color: var(--blue); }
+    .cell.num { max-width: 140px; text-align: right; }
+    .nowrap { white-space: nowrap; }
+    .add-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px dashed #ddd; }
+    .add-row input, .add-row select { border: 1.5px solid #d9d0ca; border-radius: 999px; padding: 9px 16px; font: inherit; }
+    .add-row input[name=name] { flex: 1; min-width: 200px; }
+    .add-row input[name=price] { width: 140px; }
+    .recipes-grid { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+    .recipe-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
+    .recipe-item { text-align: left; background: var(--cream-2); border: 2px solid transparent; border-radius: 14px; padding: 10px 14px; cursor: pointer; font: inherit; color: var(--dark); display: flex; flex-direction: column; gap: 2px; }
+    .recipe-item:hover { border-color: var(--tan); }
+    .recipe-item.active { border-color: var(--brown); background: var(--white); }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--muted); font-weight: 500; }
+    .field.inline { flex-direction: row; align-items: center; gap: 8px; }
+    .field.inline input { width: 90px; border: 1.5px solid #d9d0ca; border-radius: 999px; padding: 6px 12px; font: inherit; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .preview { margin-top: 24px; background: var(--cream-2); border-radius: 18px; padding: 16px; }
+    .preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .editor-actions { display: flex; gap: 10px; margin-top: 20px; }
+    @media (max-width: 860px) { .recipes-grid, .two-col { grid-template-columns: 1fr; } }
+    .day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+    .day-nav { display: flex; gap: 8px; align-items: center; }
+    .day-nav input { width: auto; }
+    .day-section { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--cream); }
+    .day-section h3 { margin-bottom: 4px; }
+    .day-section > .muted { margin-bottom: 14px; }
+    .batch-list { display: flex; flex-direction: column; gap: 10px; }
+    .batch { border: 1.5px solid #eee5de; border-radius: 16px; padding: 12px 16px; background: var(--white); }
+    .batch.used { border-color: var(--tan); background: #fffaf6; }
+    .batch-main { display: grid; grid-template-columns: 1fr 140px 140px 150px; gap: 14px; align-items: center; }
+    .batch-name { display: flex; flex-direction: column; }
+    .mini { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); }
+    .mini .cell { max-width: none; }
+    .batch details { margin-top: 8px; }
+    .batch summary { cursor: pointer; color: var(--blue-dark); font-size: .88rem; font-weight: 500; }
+    .batch details .table { margin-top: 8px; }
+    .cell.manual { background: #fff3cd; border-color: #e5c46a; }
+    .icon-btn.small { font-size: 1rem; color: var(--muted); }
+    .sales-table .cell.num { max-width: 100px; }
+    .cat-row td { background: var(--cream); font-weight: 600; font-size: .85rem; padding: 6px 10px; }
+    .overhead-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .num-wide { text-align: right; }
+    .summary { display: grid; gap: 2px; max-width: 520px; }
+    .summary div { display: flex; justify-content: space-between; padding: 8px 4px; }
+    .summary .line { border-top: 1.5px solid #e4dcd6; font-weight: 600; }
+    .summary .big { font-size: 1.25rem; border-top: 2px solid var(--dark); margin-top: 4px; }
+    .summary .big.pos strong { color: #24703a; }
+    .summary .big.neg strong { color: #a3262f; }
+    .save-bar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 16px 0 4px; margin-top: 20px; background: linear-gradient(transparent, var(--white) 35%); }
+    .import-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .import-summary div { background: var(--cream-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .import-summary span { font-size: .8rem; color: var(--muted); }
+    .warn { background: #fff3cd; color: #6b4e00; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+    .import-notes { margin-bottom: 12px; font-size: .88rem; }
+    .import-notes summary { cursor: pointer; color: var(--blue-dark); }
+    .import-notes ul { margin: 8px 0 0 20px; color: var(--muted); }
+    .report-grid { display: grid; grid-template-columns: minmax(300px, 520px) 1fr; gap: 24px; align-items: start; }
+    .diesel-box { background: var(--cream-2); border-radius: 18px; padding: 16px; }
+    .diesel-box input { width: 200px; }
+    .grid-table td, .grid-table th { white-space: nowrap; font-size: .82rem; }
+    .grid-table .sticky { position: sticky; left: 0; background: var(--white); z-index: 1; min-width: 170px; }
+    .grid-table .cat-row .sticky { background: var(--cream); }
+    .neg-text { color: #a3262f; }
+    .summary em { font-style: normal; }
+    @media (max-width: 860px) { .report-grid { grid-template-columns: 1fr; } }
+    #product-list .prod-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; }
+    .thumb { width: 64px; height: 64px; border-radius: 14px; border: 2px dashed #e4d6cb; background: var(--cream-2); cursor: pointer; overflow: hidden; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb em { font-style: normal; font-size: .62rem; color: var(--blue-dark); font-weight: 600; }
+    .thumb:has(img) { border-style: solid; border-color: transparent; }
+    .thumb:hover { border-color: var(--blue); }
+    .crop-card { width: min(560px, 100%); }
+    .crop-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; background: #eee; cursor: grab; touch-action: none; user-select: none; }
+    .crop-frame:active { cursor: grabbing; }
+    .crop-frame img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+    .crop-zoom { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .crop-zoom input { flex: 1; }
+    .is-staff .mgr { display: none !important; }
+    @media (max-width: 860px) { .batch-main { grid-template-columns: 1fr 1fr; } .batch-name { grid-column: 1 / -1; } }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .admin { padding: 24px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Login -->
+    <section id="login-view" class="login-wrap" hidden>
+      <div class="auth-card">
+        <h3>Admin <strong>Sign in</strong></h3>
+        <form id="login-form" class="form">
+          <input type="email" name="email" placeholder="Email" required />
+          <input type="password" name="password" placeholder="Password" required />
+          <button class="btn btn-blue full" type="submit">Sign in →</button>
+        </form>
+        <hr />
+        <p class="switch"><a href="index.html">← Back to website</a></p>
+      </div>
+    </section>
+
+    <!-- Not admin -->
+    <section id="noadmin-view" class="login-wrap" hidden>
+      <div class="auth-card">
+        <h3>No admin access</h3>
+        <p class="muted">This account is not an admin. To make it an admin, go to Firebase Console → Firestore and add this UID as a Document ID in the <strong>admins</strong> collection:</p>
+        <p class="uid" id="my-uid" style="margin:16px 0"></p>
+        <button class="btn btn-brown full" id="logout-2">Sign out</button>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="admin-view" class="admin" hidden>
+      <div class="admin-head">
+        <a href="index.html" class="logo"><span class="logo-icon">🧁</span><span class="logo-text">CO-OP BAKERY<br /><small style="font-weight:500">Admin panel</small></span></a>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span class="role-badge" id="role-badge"></span>
+          <button class="btn btn-brown" id="logout">Sign out</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="chip active" data-tab="daily">📝 Daily entry</button>
+        <button class="chip" data-tab="orders">📦 Orders <span id="pending-count"></span></button>
+        <button class="chip" data-tab="products">🍞 Products</button>
+        <button class="chip" data-tab="ingredients" data-manager hidden>🧂 Ingredients</button>
+        <button class="chip" data-tab="recipes" data-manager hidden>📋 Recipes</button>
+        <button class="chip" data-tab="reports" data-manager hidden>📊 Reports</button>
+        <button class="chip" data-tab="import" data-manager hidden>📥 Import</button>
+        <button class="chip" data-tab="team" data-manager hidden>👥 Team</button>
+      </div>
+
+      <!-- Daily entry -->
+      <div id="tab-daily" class="panel">
+        <div class="day-head">
+          <div>
+            <h3 id="daily-title">Daily entry</h3>
+            <div id="daily-status"></div>
+          </div>
+          <div class="day-nav">
+            <button class="btn btn-ghost sm" id="daily-prev" title="Previous day">←</button>
+            <input type="date" id="daily-date" class="cell" />
+            <button class="btn btn-ghost sm" id="daily-next" title="Next day">→</button>
+            <button class="btn btn-ghost sm" id="daily-today">Today</button>
+          </div>
+        </div>
+        <div id="daily-body"></div>
+        <div class="save-bar">
+          <button class="btn btn-blue" id="daily-save">Save this day →</button>
+        </div>
+      </div>
+
+      <!-- Orders -->
+      <div id="tab-orders" class="panel" hidden>
+        <div class="filters" id="status-filters" style="justify-content:flex-start"></div>
+        <div id="orders"></div>
+      </div>
+
+      <!-- Products -->
+      <div id="tab-products" class="grid-2" hidden>
+        <div class="panel">
+          <h3 id="form-title" style="margin-bottom:16px">New product</h3>
+          <form id="product-form" class="form">
+            <input type="hidden" name="id" />
+            <input name="name" placeholder="Name (e.g. Fish Bun)" required />
+            <input name="category" placeholder="Category (Bread, Buns, Cakes…)" list="cat-list" required />
+            <datalist id="cat-list"></datalist>
+            <input name="price" type="number" min="0" step="0.01" placeholder="Price (Rs.)" required />
+            <textarea name="description" rows="2" placeholder="Description"></textarea>
+            <label class="check"><input type="checkbox" name="available" checked /> Show on website</label>
+            <button class="btn btn-blue full" type="submit">Save →</button>
+            <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>Cancel</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="admin-head" style="margin-bottom:8px">
+            <h3>All products</h3>
+            <button class="btn btn-ghost sm" id="seed-btn" hidden>Add sample products</button>
+            <button class="btn btn-brown sm" id="seed-items-btn" data-manager hidden>Load bakery items from Excel</button>
+          </div>
+          <p class="muted small" style="margin-bottom:6px">Click the picture box next to an item to add or change its photo.</p>
+          <div id="product-list"></div>
+          <input type="file" id="photo-input" accept="image/*" hidden />
+        </div>
+      </div>
+
+
+      <!-- Ingredients (manager only) -->
+      <div id="tab-ingredients" class="panel" hidden>
+        <div class="admin-head" style="margin-bottom:12px">
+          <div>
+            <h3>Ingredients &amp; prices</h3>
+            <p class="muted small">Change a price and click Save. Past days keep the price they were recorded with.</p>
+          </div>
+          <button class="btn btn-brown" data-seed-excel hidden>Load from November Excel</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Ingredient</th><th>Unit</th><th>Price per unit (Rs.)</th><th>Used in recipes</th><th></th></tr></thead>
+            <tbody id="ingredient-rows"></tbody>
+          </table>
+        </div>
+        <form id="add-ingredient-form" class="add-row">
+          <input name="name" placeholder="New ingredient name" required />
+          <select name="unit"><option>kg</option><option>g</option><option>L</option><option>ml</option><option>nos</option><option>min</option><option>cup</option><option>pack</option></select>
+          <input name="price" type="number" min="0" step="0.01" placeholder="Price (Rs.)" required />
+          <button class="btn btn-blue sm" type="submit">+ Add</button>
+        </form>
+      </div>
+
+      <!-- Recipes (manager only) -->
+      <div id="tab-recipes" class="recipes-grid" hidden>
+        <div class="panel">
+          <div class="admin-head" style="margin-bottom:12px">
+            <h3>Recipes</h3>
+            <button class="btn btn-blue sm" id="new-recipe">+ New</button>
+          </div>
+          <button class="btn btn-brown full" data-seed-excel hidden style="margin-bottom:12px">Load from November Excel</button>
+          <div id="recipe-list" class="recipe-list"></div>
+        </div>
+        <div class="panel" id="recipe-editor"></div>
+      </div>
+
+      <!-- Reports (manager only) -->
+      <div id="tab-reports" class="panel" hidden>
+        <div class="day-head">
+          <h3>Monthly reports</h3>
+          <div class="day-nav">
+            <input type="month" id="report-month" class="cell" />
+            <button class="btn btn-ghost sm" id="report-load">Refresh</button>
+            <button class="btn btn-brown sm" id="report-export" disabled>⬇ Download Excel</button>
+          </div>
+        </div>
+        <div id="report-body"></div>
+      </div>
+
+      <!-- Import (manager only) -->
+      <div id="tab-import" class="panel" hidden>
+        <h3>Import past days</h3>
+        <p class="muted small" style="margin:6px 0 16px">Choose the prepared file (for example <code>november-2026.json</code>). You will see a preview before anything is saved.</p>
+        <label class="btn btn-brown" style="width:fit-content">Choose file…<input type="file" id="import-file" accept=".json,application/json" hidden /></label>
+        <div id="import-preview" style="margin-top:20px"></div>
+      </div>
+
+      <!-- Team (manager only) -->
+      <div id="tab-team" class="grid-2" hidden>
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Add a team member</h3>
+          <p class="muted small" style="margin-bottom:16px">The person must first sign up on the website, then open admin.html. Their UID appears on screen — ask them to send it to you.</p>
+          <form id="team-form" class="form">
+            <input name="uid" placeholder="User UID" required />
+            <input name="name" placeholder="Name" required />
+            <select name="role" required>
+              <option value="staff">Staff — data entry only</option>
+              <option value="manager">Manager — full access</option>
+            </select>
+            <button class="btn btn-blue full" type="submit">Save →</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Team members</h3>
+          <div id="team-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="config-view" class="login-wrap" hidden>
+      <div class="auth-card">
+        <h3>Firebase is not connected</h3>
+        <p class="muted">Paste your Firebase config into the <code>js/firebase-config.js</code> file.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Photo cropper -->
+  <div class="modal" id="crop-modal" aria-hidden="true">
+    <div class="auth-card crop-card">
+      <h3 style="margin-bottom:6px">Adjust photo</h3>
+      <p class="muted small" id="crop-title" style="text-align:center"></p>
+      <p class="muted small" style="text-align:center;margin-bottom:14px">Drag the photo to move it. Use the slider to zoom. The menu shows exactly what is inside the box.</p>
+      <div class="crop-frame" id="crop-frame"><img id="crop-img" alt="" draggable="false" /></div>
+      <label class="crop-zoom">🔍 <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" /></label>
+      <div class="editor-actions" style="justify-content:flex-end">
+        <button class="btn btn-ghost" id="crop-cancel" type="button">Cancel</button>
+        <button class="btn btn-blue" id="crop-save" type="button">Save photo →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

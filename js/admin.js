@@ -5,7 +5,9 @@ import { initImport } from "./import.js";
 import { initReports } from "./reports.js";
 import { cropPhoto } from "./cropper.js";
 import { SEED_BAKERY_ITEMS } from "./seed-data.js";
-import { initFirebase, $, money, esc, toast, formatDate, authError, ORDER_STATUSES, SAMPLE_PRODUCTS, resizePhoto, emojiFor } from "./firebase.js";
+import { initFirebase, $, money, esc, toast, formatDate, authError, ORDER_STATUSES, SAMPLE_PRODUCTS, emojiFor, photoUrl } from "./firebase.js";
+import { CLOUD_NAME, UPLOAD_PRESET } from "./cloudinary-config.js";
+import { stockFor } from "./stock-photos.js";
 
 let fb, orders = [], products = [], team = [], photos = {}, photoTarget = null, statusFilter = "active";
 let me = { uid: null, role: null };
@@ -76,7 +78,7 @@ function listen() {
     renderProducts();
   }, (e) => toast(e.message, true)));
   unsubs.push(F.onSnapshot(F.collection(db, "productImages"), (snap) => {
-    photos = Object.fromEntries(snap.docs.map((d) => [d.id, d.data().data]));
+    photos = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
     renderProducts();
   }, (e) => toast(e.message, true)));
 }
@@ -134,10 +136,12 @@ function renderProducts() {
   const sorted = [...products].sort((a, b) => (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name));
   $("#product-list").innerHTML = sorted.length ? sorted.map((p) => `
     <div class="prod-row ${p.available ? "" : "off"}">
-      <button class="thumb" data-photo="${p.id}" title="${photos[p.id] ? "Change photo" : "Add photo"}">${photos[p.id] || p.image
-        ? `<img src="${esc(photos[p.id] || p.image)}" alt="" />` : `<span>${emojiFor(p.category)}</span><em>📷 Add</em>`}</button>
-      <div class="prod-info"><strong>${esc(p.name)}</strong> <span class="muted small">· ${esc(p.category)}</span><br /><span class="price">${money(p.price)}</span>${p.available ? "" : ' <span class="muted small">(hidden)</span>'}</div>
+      <button class="thumb ${photos[p.id] || p.image ? "" : "stock"}" data-photo="${p.id}" title="${photos[p.id] ? "Change photo" : "Upload your own photo"}">${photos[p.id] || p.image
+        ? `<img src="${esc(photoUrl(photos[p.id], 160, 120) || p.image)}" alt="" />`
+        : stockFor(p, 160, 120) ? `<img src="${esc(stockFor(p, 160, 120))}" alt="" /><em>stock</em>` : `<span>${emojiFor(p.category)}</span><em>📷 Add</em>`}</button>
+      <div class="prod-info"><strong>${esc(p.name)}</strong>${p.hero ? ' <span class="hero-tag">★ Top</span>' : ""} <span class="muted small">· ${esc(p.category)}</span><br /><span class="price">${money(p.price)}</span>${p.available ? "" : ' <span class="muted small">(hidden)</span>'}</div>
       <div class="actions">
+        <button class="btn btn-ghost sm ${p.hero ? "on" : ""}" data-hero="${p.id}" title="Show this item in Top Products on the website (up to 6)">${p.hero ? "★" : "☆"} Top</button>
         ${photos[p.id] ? `<button class="btn btn-ghost sm" data-photo-adjust="${p.id}" title="Move or zoom the photo">✂ Adjust</button>
           <button class="btn btn-ghost sm" data-photo-del="${p.id}" title="Remove photo">🗑</button>` : ""}
         <button class="btn btn-ghost sm" data-toggle="${p.id}">${p.available ? "Hide" : "Show"}</button>
@@ -189,27 +193,78 @@ function choosePhoto(productId) {
   $("#photo-input").click();
 }
 
-async function uploadPhoto(source) {
+// Shrinks big phone photos before upload (saves Cloudinary credits and upload time)
+async function shrinkForUpload(file, maxSide = 1600) {
+  if (!file.type.startsWith("image/")) throw new Error("Please choose a photo (JPG or PNG).");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This photo could not be opened.")); i.src = url; });
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.9);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function uploadToCloudinary(dataUrl) {
+  const form = new FormData();
+  form.append("file", dataUrl);
+  form.append("upload_preset", UPLOAD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: form });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error("Cloudinary: " + (out.error?.message || res.status));
+  return { url: out.secure_url, publicId: out.public_id, width: out.width, height: out.height };
+}
+
+const cropFields = (choice) => (choice.auto ? { crop: null } : { crop: choice.crop });
+
+async function uploadPhoto(file) {
   const { F, db } = fb;
   const p = products.find((x) => x.id === photoTarget);
   if (!p) return;
   try {
-    const data = await cropPhoto(source, p.name);
-    if (!data) return; // cancelled
-    await F.setDoc(F.doc(db, "productImages", p.id), { data, updatedAt: F.serverTimestamp() });
+    const dataUrl = await shrinkForUpload(file);
+    const choice = await cropPhoto(dataUrl, p.name);
+    if (!choice) return; // cancelled
+    toast(`Uploading photo for ${p.name}…`);
+    const up = await uploadToCloudinary(dataUrl);
+    await F.setDoc(F.doc(db, "productImages", p.id), { ...up, ...cropFields(choice), updatedAt: F.serverTimestamp() });
     toast(`Photo saved for ${p.name} ✓`);
   } catch (e) { toast(e.message, true); }
 }
 
-function adjustPhoto(productId) {
-  photoTarget = productId;
-  uploadPhoto(photos[productId]);
+async function adjustPhoto(productId) {
+  const { F, db } = fb;
+  const p = products.find((x) => x.id === productId);
+  const rec = photos[productId];
+  if (!p || !rec) return;
+  try {
+    if (rec.url) {
+      // Cloudinary photo: only the crop changes, the photo itself stays the same
+      const choice = await cropPhoto(rec.url, p.name);
+      if (!choice) return;
+      await F.updateDoc(F.doc(db, "productImages", productId), { ...cropFields(choice), updatedAt: F.serverTimestamp() });
+    } else {
+      // older photo kept in the database: move it to Cloudinary now
+      const choice = await cropPhoto(rec.data, p.name);
+      if (!choice) return;
+      toast(`Uploading photo for ${p.name}…`);
+      const up = await uploadToCloudinary(rec.data);
+      await F.setDoc(F.doc(db, "productImages", productId), { ...up, ...cropFields(choice), updatedAt: F.serverTimestamp() });
+    }
+    toast(`Photo updated for ${p.name} ✓`);
+  } catch (e) { toast(e.message, true); }
 }
 
-async function removePhoto(productId) {
+async function toggleHero(productId) {
   const p = products.find((x) => x.id === productId);
-  if (!confirm(`Remove the photo of "${p.name}"?`)) return;
-  try { await fb.F.deleteDoc(fb.F.doc(fb.db, "productImages", productId)); } catch (e) { toast(e.message, true); }
+  if (!p) return;
+  if (!p.hero && products.filter((x) => x.hero).length >= 6) return toast("Only 6 items can be in Top Products. Remove ★ from one first.", true);
+  try { await fb.F.updateDoc(fb.F.doc(fb.db, "products", productId), { hero: !p.hero }); }
+  catch (e) { toast(e.message, true); }
 }
 
 // Replace the sample website items with the real bakery items from the Excel file
@@ -299,6 +354,7 @@ function bindEvents() {
     else if (t.dataset.photo) choosePhoto(t.dataset.photo);
     else if (t.dataset.photoDel) removePhoto(t.dataset.photoDel);
     else if (t.dataset.photoAdjust) adjustPhoto(t.dataset.photoAdjust);
+    else if (t.dataset.hero) toggleHero(t.dataset.hero);
     else if (t.dataset.edit) editProduct(t.dataset.edit);
     else if (t.dataset.toggle) {
       const p = products.find((x) => x.id === t.dataset.toggle);

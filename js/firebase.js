@@ -33,7 +33,7 @@ export function toast(msg, isError = false) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
 }
 
-export const CATEGORY_EMOJI = { Bread: "🍞", Cakes: "🎂", Buns: "🥯", "Short eats": "🥐", Sweets: "🍩", Drinks: "🥤" };
+export const CATEGORY_EMOJI = { Bread: "🍞", Cakes: "🎂", "Cakes & sweets": "🍰", Buns: "🥯", "Short eats": "🥐", Sweets: "🍩", Drinks: "☕" };
 export const emojiFor = (cat) => CATEGORY_EMOJI[cat] || "🧁";
 
 export const ORDER_STATUSES = ["pending", "preparing", "ready", "delivered", "cancelled"];
@@ -97,4 +97,24 @@ export async function resizePhoto(file, maxSide = 700) {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/**
+ * Web address of a product photo, sized for the page.
+ * Cloudinary photos are cut to the right shape by Cloudinary:
+ *  - with a saved crop → exactly that part of the photo
+ *  - without → Cloudinary's smart crop finds the food and centres it
+ * Older photos stored in the database (data) are returned as they are.
+ */
+export function photoUrl(rec, w = 800, h = 600) {
+  if (!rec) return "";
+  if (typeof rec === "string") return rec;
+  if (rec.url) {
+    const c = rec.crop;
+    const t = c
+      ? `c_crop,x_${Math.round(c.x)},y_${Math.round(c.y)},w_${Math.round(c.w)},h_${Math.round(c.h)}/c_fill,w_${w},h_${h},q_auto,f_auto`
+      : `c_fill,g_auto,w_${w},h_${h},q_auto,f_auto`;
+    return rec.url.replace("/upload/", `/upload/${t}/`);
+  }
+  return rec.data || "";
 }

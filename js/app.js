@@ -1,5 +1,6 @@
 // Customer website logic (menu, cart, login, orders)
-import { initFirebase, $, money, esc, toast, emojiFor, formatDate, authError, SAMPLE_PRODUCTS } from "./firebase.js";
+import { SITE_PHOTOS, unsplash, stockFor } from "./stock-photos.js";
+import { initFirebase, $, money, esc, toast, emojiFor, formatDate, authError, SAMPLE_PRODUCTS, photoUrl } from "./firebase.js";
 
 let fb = null;
 let user = null;
@@ -20,6 +21,8 @@ function saveCart() {
 // ---------- Start ----------
 async function start() {
   $("#year").textContent = new Date().getFullYear();
+  setBackgrounds();
+  observeReveal();
   bindEvents();
   renderCart();
 
@@ -42,7 +45,7 @@ async function start() {
   A.onAuthStateChanged(auth, (u) => { user = u; renderAuthState(); });
 
   F.onSnapshot(F.collection(db, "productImages"), (snap) => {
-    photos = Object.fromEntries(snap.docs.map((d) => [d.id, d.data().data]));
+    photos = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
     renderProducts();
   }, (err) => console.error(err));
 
@@ -58,32 +61,72 @@ async function start() {
 }
 
 // ---------- Products ----------
+// Your uploaded photo first, otherwise a matching stock photo
+const photoOf = (p, w, h) => photoUrl(photos[p.id], w, h) || p.image || stockFor(p, w, h);
+
+function setBackgrounds() {
+  const bg = (id, photo, w, h) => {
+    const el = $(id);
+    if (!el || el.dataset.set) return;
+    el.dataset.set = "1";
+    const img = new Image();
+    img.onload = () => { el.style.backgroundImage = `url("${img.src}")`; el.classList.add("loaded"); };
+    img.src = unsplash(photo, w, h);
+  };
+  bg("#hero-bg", SITE_PHOTOS.hero, 1920, 1100);
+  bg("#about-bg", SITE_PHOTOS.about, 1600, 900);
+}
+const sortByOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name);
+
 function renderProducts() {
-  const cats = ["All", ...new Set(products.map((p) => p.category).filter(Boolean))];
+  const all = [...products].sort(sortByOrder);
+
+  // Event band photos
+  const setPhoto = (id, src, alt) => { const el = $(id); if (el) el.innerHTML = `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" />`; };
+  setPhoto("#promo-left", unsplash(SITE_PHOTOS.promoLeft, 700, 525), "Cake");
+  setPhoto("#promo-right", unsplash(SITE_PHOTOS.promoRight, 700, 525), "Croissants");
+  if (all.length) $("#stat-items").textContent = all.length + "";
+
+  // Top products: items marked ★ Top in the admin panel first, then the rest, up to 6
+  const featured = [...all.filter((p) => p.hero), ...all.filter((p) => !p.hero)].slice(0, 6);
+  $("#featured").innerHTML = featured.map((p) => `
+    <article class="pcard reveal">
+      <div class="pcard-img">${photoOf(p) ? `<img src="${esc(photoOf(p))}" alt="${esc(p.name)}" loading="lazy" />` : emojiFor(p.category)}</div>
+      <div class="pcard-body">
+        <div class="pcard-top"><span class="price">${money(p.price)}</span><span class="cat">${esc(p.category)}</span></div>
+        <div class="pcard-foot">
+          <div><h3>${esc(p.name)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ""}</div>
+          <button class="btn btn-rust sm" data-add="${esc(p.id)}">Add</button>
+        </div>
+      </div>
+    </article>`).join("") || `<p class="muted">The menu will appear here soon.</p>`;
+
+  // Full menu with category tabs
+  const cats = ["All", ...new Set(all.map((p) => p.category).filter(Boolean))];
   if (!cats.includes(filter)) filter = "All";
   $("#filters").innerHTML = cats
-    .map((c) => `<button class="chip ${c === filter ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
-    .join("");
+    .map((c) => `<button class="tab ${c === filter ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const list = all.filter((p) => filter === "All" || p.category === filter);
+  $("#products").innerHTML = list.length ? list.map((p) => `
+    <article class="tile ${photoOf(p) ? "" : "nophoto"}">
+      ${photoOf(p) ? `<img src="${esc(photoOf(p))}" alt="${esc(p.name)}" loading="lazy" />` : `<span class="emoji">${emojiFor(p.category)}</span>`}
+      <div class="tile-info">
+        <div><h3>${esc(p.name)}</h3><span class="price">${money(p.price)}</span></div>
+        <button class="btn btn-rust sm" data-add="${esc(p.id)}">Add</button>
+      </div>
+    </article>`).join("") : `<p class="muted">No items yet.</p>`;
 
-  const list = products
-    .filter((p) => filter === "All" || p.category === filter)
-    .sort((a, b) => (a.category || "").localeCompare(b.category || "") || a.name.localeCompare(b.name));
+  observeReveal();
+}
 
-  $("#products").innerHTML = list.length
-    ? list.map((p) => `
-      <article class="card">
-        <div class="card-img">${photos[p.id] || p.image ? `<img src="${esc(photos[p.id] || p.image)}" alt="${esc(p.name)}" loading="lazy" />` : emojiFor(p.category)}</div>
-        <div class="card-body">
-          <span class="card-cat">${esc(p.category)}</span>
-          <h3>${esc(p.name)}</h3>
-          <p>${esc(p.description)}</p>
-          <div class="card-foot">
-            <span class="price">${money(p.price)}</span>
-            <button class="btn btn-blue sm" data-add="${esc(p.id)}">Add +</button>
-          </div>
-        </div>
-      </article>`).join("")
-    : `<p class="muted">No products yet. Add them from the admin page.</p>`;
+// Gentle fade-in as sections scroll into view
+let revealObserver;
+function observeReveal() {
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in")); return; }
+  revealObserver ||= new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); revealObserver.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal:not(.in)").forEach((el) => revealObserver.observe(el));
 }
 
 // ---------- Cart ----------

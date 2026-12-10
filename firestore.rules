@@ -22,10 +22,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Product photos (stored small, one per product): anyone can see, team members can change
+    // Product photos (Cloudinary link, or an older small photo): anyone can see, team members can change
     match /productImages/{id} {
       allow read: if true;
-      allow write: if isAdmin() && request.resource.data.data is string && request.resource.data.data.size() < 900000;
+      allow write: if isAdmin() && (
+        (request.resource.data.get('url', '') is string && request.resource.data.get('url', '').matches('https://res[.]cloudinary[.]com/.*'))
+        || (request.resource.data.get('data', '') is string && request.resource.data.get('data', '').size() < 900000)
+      );
       allow delete: if isAdmin();
     }
 

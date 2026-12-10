@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin | Co-op Bakery</title>
+  <title>Admin | Galnewa Co-op Bakery</title>
   <meta name="robots" content="noindex" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     .admin { padding: 32px 40px 48px; }
@@ -103,16 +104,21 @@
     .thumb em { font-style: normal; font-size: .62rem; color: var(--blue-dark); font-weight: 600; }
     .thumb:has(img) { border-style: solid; border-color: transparent; }
     .thumb:hover { border-color: var(--blue); }
+    .thumb { position: relative; }
+    .thumb.stock em { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6); color: #fff; font-size: .55rem; padding: 0 5px; border-radius: 6px; }
     .crop-card { width: min(560px, 100%); }
     .crop-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; background: #eee; cursor: grab; touch-action: none; user-select: none; }
     .crop-frame:active { cursor: grabbing; }
     .crop-frame img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
     .crop-zoom { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
     .crop-zoom input { flex: 1; }
+    .hero-tag { font-size: .72rem; background: #fff3cd; color: #7a5800; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .btn.on { background: #fff3cd; border-color: #e5c46a; color: #7a5800; }
     .is-staff .mgr { display: none !important; }
     @media (max-width: 860px) { .batch-main { grid-template-columns: 1fr 1fr; } .batch-name { grid-column: 1 / -1; } }
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .admin { padding: 24px 16px; } }
   </style>
+  <link rel="stylesheet" href="css/admin-theme.css" />
 </head>
 <body>
   <div class="page">
@@ -143,7 +149,7 @@
     <!-- Dashboard -->
     <section id="admin-view" class="admin" hidden>
       <div class="admin-head">
-        <a href="index.html" class="logo"><span class="logo-icon">🧁</span><span class="logo-text">CO-OP BAKERY<br /><small style="font-weight:500">Admin panel</small></span></a>
+        <a href="index.html" class="logo"><span class="logo-icon">🥐</span><span class="logo-text">CO-OP BAKERY<small>Admin panel</small></span></a>
         <div style="display:flex;gap:12px;align-items:center">
           <span class="role-badge" id="role-badge"></span>
           <button class="btn btn-brown" id="logout">Sign out</button>
@@ -209,7 +215,7 @@
             <button class="btn btn-ghost sm" id="seed-btn" hidden>Add sample products</button>
             <button class="btn btn-brown sm" id="seed-items-btn" data-manager hidden>Load bakery items from Excel</button>
           </div>
-          <p class="muted small" style="margin-bottom:6px">Click the picture box next to an item to add or change its photo.</p>
+          <p class="muted small" style="margin-bottom:6px">Items show a free stock photo (marked "stock") until you upload your own — click the picture box to upload. ✂ Adjust moves or zooms your photo. 🗑 removes your photo and brings the stock photo back. ☆ Top puts an item in Top Products (up to 6).</p>
           <div id="product-list"></div>
           <input type="file" id="photo-input" accept="image/*" hidden />
         </div>
@@ -301,21 +307,6 @@
         <p class="muted">Paste your Firebase config into the <code>js/firebase-config.js</code> file.</p>
       </div>
     </section>
-  </div>
-
-  <!-- Photo cropper -->
-  <div class="modal" id="crop-modal" aria-hidden="true">
-    <div class="auth-card crop-card">
-      <h3 style="margin-bottom:6px">Adjust photo</h3>
-      <p class="muted small" id="crop-title" style="text-align:center"></p>
-      <p class="muted small" style="text-align:center;margin-bottom:14px">Drag the photo to move it. Use the slider to zoom. The menu shows exactly what is inside the box.</p>
-      <div class="crop-frame" id="crop-frame"><img id="crop-img" alt="" draggable="false" /></div>
-      <label class="crop-zoom">🔍 <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" /></label>
-      <div class="editor-actions" style="justify-content:flex-end">
-        <button class="btn btn-ghost" id="crop-cancel" type="button">Cancel</button>
-        <button class="btn btn-blue" id="crop-save" type="button">Save photo →</button>
-      </div>
-    </div>
   </div>
 
   <div id="toast" class="toast"></div>

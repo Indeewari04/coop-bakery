@@ -3,102 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Co-op Bakery | Fresh Bread & Cakes</title>
+  <title>Co-op Bakery | Galnewa</title>
+  <meta name="description" content="Fresh bread, buns, cakes and short eats from the Galnewa co-operative bakery. Order online for pickup or delivery." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
   <div id="demo-banner" class="demo-banner" hidden>
     Demo mode: Firebase is not connected. Fill in <code>js/firebase-config.js</code>.
   </div>
 
-  <div class="page">
-    <!-- ===== HEADER ===== -->
-    <header class="header">
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="container">
       <a href="#home" class="logo">
-        <span class="logo-icon">🧁</span>
-        <span class="logo-text">CO-OP<br />BAKERY</span>
+        <span class="logo-mark">🥐</span>
+        <span class="logo-text">CO-OP BAKERY<small>Galnewa</small></span>
       </a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
       <nav class="nav" id="nav">
-        <a href="#menu">Shop</a>
-        <a href="#about">About us</a>
-        <a href="#menu" class="active">Menu</a>
+        <a href="#home" class="active">Home</a>
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
         <a href="#contact">Contact</a>
         <a href="#" id="my-orders-link" hidden>My orders</a>
-        <button class="btn btn-brown" id="auth-btn">Sign in</button>
+        <button class="btn btn-rust" id="auth-btn">Sign in</button>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <!-- ===== HERO ===== -->
-    <section class="hero" id="home">
-      <div class="shape shape-blue"></div>
-      <div class="shape shape-orange"></div>
-      <div class="hero-text">
-        <p class="eyebrow">CO-OPERATIVE BAKERY</p>
-        <h1>Fresh <span>Bakery</span><br />Every Morning</h1>
-        <p class="lead">Bread, cakes and short eats baked fresh every day. Order online and get it delivered to your door, or pick it up from the shop.</p>
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+    <div class="container">
+      <div>
+        <p class="eyebrow">Galnewa Co-operative Bakery</p>
+        <h1>Fresh Bakes,<br />Morning &amp; Evening</h1>
+        <p class="lead">Bread, buns, cakes and short eats baked fresh every day by our co-operative bakery. Order online and pick up from the shop, or get it delivered.</p>
         <div class="hero-actions">
-          <a href="#menu" class="btn btn-blue">Order now →</a>
-          <a href="#about" class="btn btn-ghost">About us</a>
+          <a href="#menu" class="btn btn-rust">Order now</a>
+          <a href="#about" class="btn btn-link">Learn more →</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>5:30 AM</strong><span>Baked fresh daily</span></div>
+          <div><strong id="stat-items">30+</strong><span>Items every day</span></div>
+          <div><strong>3</strong><span>Branches</span></div>
         </div>
       </div>
-      <div class="hero-blob">
-        <!-- Add your bakery photo as images/hero.jpg and it will show here -->
-        <img src="images/hero.jpg" alt="Fresh bread" onerror="this.remove()" />
-        <div class="blob-fallback">🥖🍞<br />🥐🍩</div>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ===== MENU / SHOP ===== -->
-    <section class="section" id="menu">
-      <div class="section-head">
-        <h2>Our Menu</h2>
-        <p>Add your favourites to the cart and place your order</p>
+  <!-- ===== TOP PRODUCTS ===== -->
+  <section class="section" id="top">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2 class="title">Top Products</h2>
+        <p class="sub">Our customers' favourites, fresh from the oven</p>
       </div>
-      <div class="filters" id="filters"></div>
-      <div class="products" id="products">
-        <p class="muted">Loading products…</p>
-      </div>
-    </section>
+      <div class="top-grid" id="featured"></div>
+    </div>
+  </section>
 
-    <!-- ===== ABOUT ===== -->
-    <section class="section about" id="about">
-      <div class="about-card">
-        <h2>About us</h2>
-        <p>We are the bakery of our local co-operative society. We bake fresh every morning using quality ingredients, at fair prices. Society members also get special offers.</p>
-        <div class="stats">
-          <div><strong>5:30 AM</strong><span>Fresh daily</span></div>
-          <div><strong>30+</strong><span>Products</span></div>
-          <div><strong>Co-op</strong><span>Community owned</span></div>
+  <!-- ===== PROMO BAND ===== -->
+  <section class="promo">
+    <div class="container">
+      <div class="promo-photo left" id="promo-left">🎂</div>
+      <div class="promo-text reveal">
+        <h2>Planning an event?</h2>
+        <p>We bake bulk orders for weddings, dhanes, school and office events. Tell us what you need and when.</p>
+        <a href="#contact" class="btn btn-rust">Contact us</a>
+      </div>
+      <div class="promo-photo right" id="promo-right">🥯</div>
+    </div>
+  </section>
+
+  <!-- ===== FULL MENU ===== -->
+  <section class="section" id="menu">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2 class="title">Explore More</h2>
+        <p class="sub">The full menu — add anything to your cart</p>
+      </div>
+      <div class="tabs" id="filters"></div>
+      <div class="tile-grid" id="products">
+        <p class="muted">Loading the menu…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="about" id="about">
+    <div class="about-bg" id="about-bg" aria-hidden="true"></div>
+        <div class="container reveal">
+      <p class="eyebrow">Fresh baked every morning and evening</p>
+      <h2>About us</h2>
+      <p>We are the bakery of the Galnewa Multi-Purpose Co-operative Society. Every morning and evening our bakers prepare bread, buns, cakes and short eats with quality ingredients at fair prices — and every rupee stays with our community.</p>
+      <div class="values">
+        <div><strong>Fresh</strong><span>Baked morning &amp; evening</span></div>
+        <div><strong>Fair</strong><span>Honest co-op prices</span></div>
+        <div><strong>Local</strong><span>Owned by our members</span></div>
+      </div>
+      <a href="#menu" class="btn btn-rust">See the menu</a>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT / FOOTER ===== -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div>
+        <a href="#home" class="logo">
+          <span class="logo-mark">🥐</span>
+          <span class="logo-text">CO-OP BAKERY<small>Galnewa</small></span>
+        </a>
+        <p>Fresh bread, buns, cakes and short eats from the Galnewa Multi-Purpose Co-operative Society.</p>
+        <!-- SOCIAL LINKS (hidden for now). To show them: put your links below, then delete this line and the closing line under the links.
+        <div class="socials">
+          <a href="https://www.facebook.com/YourPageName" target="_blank" aria-label="Facebook">f</a>
+          <a href="https://wa.me/94771234567" target="_blank" aria-label="WhatsApp">✆</a>
         </div>
+        -->
       </div>
-    </section>
-
-    <!-- ===== CONTACT ===== -->
-    <section class="section contact" id="contact">
-      <h2>Contact</h2>
-            <div class="contact-grid">
-        <div>📍 <strong>Address:</strong>
-          <a href="https://maps.google.com/?q=Galnewa+Multi+Purpose+Cooperative+Society" target="_blank">Main Street, Galnewa</a></div>
-        <div>📞 <strong>Phone:</strong> <a href="tel:0252269520">025 2269520</a></div>
-        <div>🕕 <strong>Open:</strong> 5.30 AM – 9.00 PM (every day)</div>
+      <div>
+        <h4>Contact</h4>
+        <!-- ✏️ EDIT HERE: your address, map link and phone number -->
+        <p>📍 <a href="https://maps.google.com/?q=Galnewa" target="_blank">Main Street, Galnewa</a></p>
+        <p>📞 <a href="tel:0252269520">025 226 9520</a></p>
       </div>
-    </section>
-
-    <footer class="footer">
-      <div class="socials">
-        <a href="#" aria-label="Facebook">f</a>
-        <a href="#" aria-label="WhatsApp">✆</a>
-        <a href="#" aria-label="Instagram">◎</a>
+      <div>
+        <h4>Opening hours</h4>
+        <!-- ✏️ EDIT HERE: your opening hours -->
+        <p>Every day</p>
+        <p>5.30 AM – 7.30 PM</p>
       </div>
-      <p>© <span id="year"></span> Co-op Bakery</p>
-    </footer>
-  </div>
+    </div>
+    <p class="copy">© <span id="year"></span> Galnewa Co-op Bakery · Some photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>
+  </footer>
 
   <!-- ===== CART BUTTON ===== -->
-  <button class="cart-fab" id="cart-btn" aria-label="Cart">🛒 <span id="cart-count">0</span></button>
+  <button class="cart-fab" id="cart-btn" aria-label="Cart">🛒 Cart <span id="cart-count">0</span></button>
 
   <!-- ===== CART DRAWER ===== -->
   <aside class="drawer" id="cart-drawer" aria-hidden="true">
@@ -106,9 +149,8 @@
       <h3>Your cart</h3>
       <button class="icon-btn" data-close="cart-drawer">✕</button>
     </div>
-    <div id="cart-items" class="cart-items"></div>
+    <div id="cart-items"></div>
     <div class="cart-total">Total: <strong id="cart-total">Rs. 0.00</strong></div>
-
     <form id="checkout-form" class="form checkout">
       <h4>Order details</h4>
       <input name="name" placeholder="Your name" required />
@@ -120,27 +162,27 @@
       <textarea name="address" placeholder="Address (for delivery)" rows="2"></textarea>
       <textarea name="note" placeholder="Special note (optional)" rows="2"></textarea>
       <p class="muted small">Payment: cash on delivery or at pickup</p>
-      <button class="btn btn-blue full" type="submit">Place order →</button>
+      <button class="btn btn-rust full" type="submit">Place order →</button>
     </form>
   </aside>
 
-  <!-- ===== AUTH MODAL (the card from the design) ===== -->
+  <!-- ===== SIGN IN / SIGN UP ===== -->
   <div class="modal" id="auth-modal" aria-hidden="true">
     <div class="auth-card">
       <button class="icon-btn close" data-close="auth-modal">✕</button>
-      <h3>Welcome to <strong>CO-OP BAKERY</strong></h3>
+      <h3>Welcome to Co-op Bakery</h3>
       <form id="auth-form" class="form">
         <input type="email" name="email" placeholder="Email" required autocomplete="email" />
         <input type="password" name="password" placeholder="Password" required minlength="6" />
         <input type="password" name="confirm" placeholder="Confirm password" minlength="6" id="confirm-field" />
-        <button class="btn btn-blue full" type="submit" id="auth-submit">Sign up →</button>
+        <button class="btn btn-rust full" type="submit" id="auth-submit">Sign up →</button>
       </form>
       <hr />
       <p class="switch" id="auth-switch">Already have an account? <a href="#" id="auth-toggle">Sign in</a></p>
     </div>
   </div>
 
-  <!-- ===== MY ORDERS MODAL ===== -->
+  <!-- ===== MY ORDERS ===== -->
   <div class="modal" id="orders-modal" aria-hidden="true">
     <div class="auth-card wide">
       <button class="icon-btn close" data-close="orders-modal">✕</button>
@@ -150,7 +192,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

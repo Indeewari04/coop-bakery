@@ -1,0 +1,154 @@
+/* =========================================================
+   Admin panel theme — matches the customer website
+   (loaded after style.css and the page's own styles)
+   ========================================================= */
+:root {
+  --cream: #f3e8dc;
+  --cream-2: #faf5ef;
+  --tan: #e2c6a6;
+  --orange: #c46a3c;
+  --brown: #9b3c1f;      /* rust — main buttons */
+  --dark: #2a1d17;       /* text */
+  --blue: #9b3c1f;       /* primary actions use rust too */
+  --blue-dark: #7a2d15;
+  --white: #fff;
+  --muted: #8b786d;
+  --ink: #1a1512;
+  --gold: #e0a96d;
+  --line: #eadfd3;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(40, 20, 10, .08);
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body { font-family: var(--sans); background: #f4ede5; color: var(--dark); padding: 0; }
+.page { max-width: none; background: transparent; border-radius: 0; box-shadow: none; overflow: visible; }
+
+/* ---------- Header band ---------- */
+#admin-view.admin { padding: 0 0 48px; }
+#admin-view > .admin-head {
+  margin: 0; padding: 18px max(4%, calc((100% - 1240px) / 2));
+  background: var(--grain), linear-gradient(160deg, #2a201b, #141010); color: var(--white);
+}
+.logo { display: flex; align-items: center; gap: 12px; color: inherit; }
+.logo-icon {
+  width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--gold);
+  display: grid; place-items: center; font-size: 1.25rem;
+}
+.logo-text { font: 700 .95rem/1.15 var(--sans); letter-spacing: 2px; }
+.logo-text small { display: block; font: italic 400 .85rem var(--serif) !important; letter-spacing: .5px; color: var(--gold); }
+#admin-view > .admin-head .btn-brown { background: transparent; border: 1.5px solid rgba(224, 169, 109, .5); color: var(--gold); }
+#admin-view > .admin-head .btn-brown:hover { background: var(--gold); color: var(--ink); }
+.role-badge { background: rgba(255, 255, 255, .1); color: var(--gold); }
+.role-badge.manager, .role-badge.staff { background: rgba(224, 169, 109, .16); color: var(--gold); }
+.prod-row .role-badge.manager { background: #f6e6d6; color: var(--brown); }
+.prod-row .role-badge.staff { background: #fff3cd; color: #7a5800; }
+
+/* ---------- Tabs ---------- */
+#admin-view > .tabs {
+  margin: 0 0 28px; padding: 0 max(4%, calc((100% - 1240px) / 2)); gap: 4px 22px;
+  background: var(--white); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(40, 20, 10, .04);
+  position: sticky; top: 0; z-index: 15; overflow-x: auto; flex-wrap: nowrap;
+}
+#admin-view > .tabs .chip {
+  border: 0; border-radius: 0; background: none; color: var(--muted);
+  padding: 16px 2px 14px; font: 500 .92rem var(--sans); white-space: nowrap; position: relative;
+}
+#admin-view > .tabs .chip:hover { color: var(--brown); }
+#admin-view > .tabs .chip.active { color: var(--brown); background: none; }
+#admin-view > .tabs .chip.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--brown); }
+
+/* content width */
+#admin-view > .panel, #admin-view > .grid-2, #admin-view > .recipes-grid {
+  width: min(1240px, 92%); margin-left: auto; margin-right: auto;
+}
+
+/* ---------- Panels & headings ---------- */
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 26px; }
+.panel h3, #daily-title, .day-section h3 { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--ink); }
+.day-section h3 { font-size: 1.25rem; }
+.panel h4, .preview h4 { font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
+.day-section { border-top: 1px solid var(--line); }
+
+/* ---------- Buttons ---------- */
+.btn { font-family: var(--sans); font-weight: 600; border-radius: 8px; padding: 11px 22px; }
+.btn.sm { padding: 7px 14px; font-size: .84rem; border-radius: 7px; }
+.btn.full { justify-content: center; }
+.btn-blue, .btn-brown { background: var(--brown); color: var(--white); }
+.btn-blue:hover, .btn-brown:hover { background: var(--blue-dark); }
+.btn-ghost { border: 1.5px solid var(--line); color: var(--dark); background: var(--white); }
+.btn-ghost:hover { border-color: var(--brown); color: var(--brown); }
+.btn.on { background: #fdf1e2; border-color: var(--gold); color: var(--brown); }
+
+/* filter chips inside panels (orders, categories) */
+.panel .chip, .filters .chip {
+  border: 1.5px solid var(--line); background: var(--white); color: var(--muted);
+  border-radius: 999px; padding: 6px 16px; font: 500 .86rem var(--sans);
+}
+.panel .chip.active, .filters .chip.active { background: var(--ink); border-color: var(--ink); color: var(--white); }
+
+/* ---------- Forms ---------- */
+.form input, .form textarea, .form select, .add-row input, .add-row select {
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: var(--sans); background: var(--white);
+}
+.form textarea { border-radius: 10px; }
+.form input:focus, .form textarea:focus, .form select:focus, .cell:focus { border-color: var(--brown); box-shadow: 0 0 0 3px rgba(155, 60, 31, .1); }
+.cell { border: 1.5px solid var(--line); border-radius: 8px; font-family: var(--sans); }
+.cell.manual { background: #fff4dc; border-color: #e6c27a; }
+.field { color: var(--muted); }
+.check input { accent-color: var(--brown); }
+input[type="range"] { accent-color: var(--brown); }
+
+/* ---------- Tables ---------- */
+.table th { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .6px; border-bottom: 1.5px solid var(--line); }
+.table td { border-bottom: 1px solid #f2ebe3; }
+.table tbody tr:hover td { background: #fcf8f4; }
+.cat-row td { background: #f6eee5 !important; color: var(--brown); letter-spacing: .4px; }
+.grid-table .sticky { background: var(--white); }
+
+/* ---------- Lists, cards ---------- */
+.prod-row { border-bottom: 1px solid #f2ebe3; }
+.price { color: var(--brown); }
+.order-card { border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.order-card select { border: 1.5px solid var(--line); border-radius: 8px; }
+.recipe-item { background: #faf5ef; border-radius: 12px; }
+.recipe-item.active { border-color: var(--brown); background: var(--white); box-shadow: var(--shadow); }
+.batch { border: 1px solid var(--line); border-radius: 14px; }
+.batch.used { border-color: var(--gold); background: #fffaf3; }
+.batch summary { color: var(--brown); }
+.preview, .diesel-box, .import-summary div { background: #faf5ef; border: 1px solid var(--line); }
+.summary .big { border-top: 2px solid var(--ink); font-family: var(--serif); font-style: italic; }
+.summary .big strong { font-family: var(--sans); font-style: normal; }
+.save-bar { background: linear-gradient(transparent, var(--white) 35%); }
+.thumb { border-color: var(--line); background: #faf5ef; border-radius: 12px; }
+.thumb em { color: var(--brown); }
+
+/* ---------- Sign-in screens ---------- */
+.login-wrap {
+  min-height: 100vh; padding: 40px 16px;
+  background: linear-gradient(90deg, rgba(18, 13, 11, .92), rgba(18, 13, 11, .7)), var(--grain),
+    url("https://images.unsplash.com/photo-1628809643534-b3d1faffe8d2?auto=format&fit=crop&w=1600&h=1000&q=70") center / cover, #141010;
+}
+.auth-card { background: #fbf7f2; border-radius: 18px; box-shadow: 0 30px 70px rgba(0, 0, 0, .35); }
+.auth-card h3 { font: italic 700 1.7rem var(--serif); color: var(--ink); }
+.auth-card h3 strong { font-weight: 700; }
+.switch a { color: var(--brown); }
+.uid { background: var(--cream); border-radius: 10px; }
+
+/* modal backdrop & toast */
+.modal { background: rgba(20, 12, 8, .6); backdrop-filter: blur(3px); }
+.toast { background: var(--ink); border-radius: 10px; font-family: var(--sans); }
+
+/* status pills (keep readable) */
+.status { font-family: var(--sans); }
+
+@media (max-width: 860px) {
+  #admin-view > .admin-head { padding: 14px 4%; }
+  .panel { padding: 18px; }
+}
+
+/* delete / remove buttons in lists: dark, so they stand apart from Edit */
+.prod-row .btn-brown, .actions .btn-brown { background: #3a2a22; }
+.prod-row .btn-brown:hover, .actions .btn-brown:hover { background: #a3262f; }

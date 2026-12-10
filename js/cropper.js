@@ -21,7 +21,9 @@ function close(result) {
 
 // Adds the cropper window to the page if it is not there yet (so it works with any version of admin.html)
 function ensureMarkup() {
-  if (document.getElementById("crop-modal")) return;
+  const old = document.getElementById("crop-modal");
+  if (old && old.querySelector("#crop-auto")) return;
+  if (old) old.remove();
   const style = document.createElement("style");
   style.textContent = `
     #crop-modal .crop-card { width: min(560px, 100%); }
@@ -43,7 +45,8 @@ function ensureMarkup() {
       <label class="crop-zoom">🔍 <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" /></label>
       <div class="crop-actions">
         <button class="btn btn-ghost" id="crop-cancel" type="button">Cancel</button>
-        <button class="btn btn-blue" id="crop-save" type="button">Save photo →</button>
+        <button class="btn btn-ghost" id="crop-auto" type="button" title="Let Cloudinary find the food and centre it">✨ Auto-centre</button>
+        <button class="btn btn-blue" id="crop-save" type="button">Save this position →</button>
       </div>
     </div>
   </div>`;
@@ -59,7 +62,17 @@ function bind() {
   frame.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 0.93)); }, { passive: false });
   $("#crop-zoom").addEventListener("input", (e) => setZoom(Number(e.target.value)));
   $("#crop-cancel").addEventListener("click", () => close(null));
-  $("#crop-save").addEventListener("click", () => close(render()));
+  $("#crop-auto").addEventListener("click", () => close({ auto: true }));
+  $("#crop-save").addEventListener("click", () => {
+    const s = base * zoom;
+    close({
+      auto: false,
+      // the part of the original photo inside the box, in photo pixels
+      crop: { x: Math.max(0, -x / s), y: Math.max(0, -y / s), w: W / s, h: H / s },
+      width: img.naturalWidth, height: img.naturalHeight,
+      data: () => render(),
+    });
+  });
 }
 
 function setZoom(z) {
@@ -84,15 +97,19 @@ function render() {
   return data;
 }
 
-/** Opens the cropper for a File or an image URL. Resolves with a JPEG data URL, or null if cancelled. */
+/**
+ * Opens the cropper for a File or an image URL.
+ * Resolves with null (cancelled), { auto: true }, or { crop: {x,y,w,h}, width, height, data() }.
+ */
 export async function cropPhoto(source, title = "") {
+  if (!document.querySelector("#crop-modal #crop-auto")) bound = false;
   ensureMarkup();
   if (!bound) { bind(); bound = true; }
   const src = typeof source === "string" ? source : await new Promise((res, rej) => {
     if (!source.type.startsWith("image/")) return rej(new Error("Please choose a photo (JPG or PNG)."));
     const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("This photo could not be opened.")); r.readAsDataURL(source);
   });
-  img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This photo could not be opened.")); i.src = src; });
+  img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => rej(new Error("This photo could not be opened.")); i.src = src; });
   $("#crop-title").textContent = title;
   $("#crop-img").src = src;
   $("#crop-modal").classList.add("open");
